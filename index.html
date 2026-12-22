@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d4b4a">
+<title>Achados & Perdidos</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<svg id="simbolos" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+<div id="app">
+  <section id="mapa">
+    <header><h1>Achados<br><i>&amp;</i> Perdidos</h1><p>O balcão da estação está uma bagunça. Devolva cada coisa ao seu dono.</p></header>
+    <div id="bilhetes"></div>
+  </section>
+  <section id="jogo" hidden>
+    <div id="topo"><button id="voltar" aria-label="Voltar às fases">‹</button><b id="titulo"></b><span id="fila"></span></div>
+    <div id="janela"><div id="vista"></div><div id="balcao"></div></div>
+    <div id="mesa"><div id="pilha"></div></div>
+    <div id="estante"><small id="rotulo"></small><div id="vagas"></div></div>
+    <div id="ajudas">
+      <button id="desfaz">Desfazer <b></b></button>
+      <button id="dica">Dica <b></b></button>
+      <button id="vaga">+1 vaga <b></b></button>
+    </div>
+  </section>
+  <div id="aviso" role="dialog" aria-modal="true" hidden><div id="cartao"></div></div>
+</div>
+<script src="engine.js"></script>
+<script src="sementes.js"></script>
+<script src="arte.js"></script>
+<script src="jogo.js"></script>
+</body>
+</html>
