@@ -35,6 +35,7 @@ function mostraMapa() {
 
 /* ---------- partida ---------- */
 function comeca(n) {
+  voos = []; brilhos = [];
   fase = Motor.monta(n, SEMENTES[n]);
   est = Motor.inicio(fase); vagas = fase.vagas; historia = []; fim = false;
   ajudas = { desfaz: 3, dica: 3, vaga: 1 };
@@ -45,7 +46,7 @@ function comeca(n) {
   vista = fase.itens.map(i => ({ luz: 0, cai: calmo ? 1 : -i.id * .012, treme: 0, mostra: 0 }));
   $('balcao').innerHTML = `<div class="guiche">${cenario(Motor.FASES[n].cena)}<div></div></div>`.repeat(3);
   ajusta(); pinta();
-  if (n === 0 && !progresso) avisa('Bem-vindo ao balcão', 'Cada passageiro procura três coisas. Toque no que está por cima da pilha e combina com um pedido. O resto vai para a estante, que tem poucas vagas.', [['Abrir o balcão', () => {}]]);
+  if (n === 0 && !progresso) avisa('Bem-vindo ao balcão', 'Cada passageiro quer os 3 objetos do balão, um de cada. Toque neles na pilha. O que ninguém pediu vai para a estante, que tem poucas vagas.', [['Abrir o balcão', () => {}]]);
 }
 function ajusta() {
   const r = $('mesa').getBoundingClientRect(), a = $('app').getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2.5);
@@ -71,14 +72,13 @@ function pinta() {
       const novo = document.createElement('div');
       novo.dataset.p = chave;
       if (b) {
-        const g = Motor.GRUPOS[b.g];
         novo.className = 'pessoa';
-        novo.innerHTML = `<div class="pedido"><strong>${g.pista}</strong><div class="icones">${g.itens.map(objeto).join('')}</div><div class="pontos"><i></i><i></i><i></i></div></div><img alt="">`;
+        novo.innerHTML = `<div class="pedido"><div class="icones">${b.quer.map(t => `<span>${objeto(t)}</span>`).join('')}</div></div><img alt="">`;
         pessoa((b.p + fase.n * 3) % 60, novo.lastElementChild);
       }
       velho.replaceWith(novo);
     }
-    if (b) $('balcao').children[i].querySelectorAll('.pontos i').forEach((p, k) => p.classList.toggle('ok', k < 3 - b.falta));
+    if (b) $('balcao').children[i].querySelectorAll('.icones span').forEach((p, k) => p.classList.toggle('ok', !!b.ok[k]));
   });
   $('vagas').innerHTML = Array.from({ length: vagas }, (_, i) =>
     `<div class="lugar${i >= guardados && i < est.prateleira.length ? ' novo' : ''}">${i < est.prateleira.length ? objeto(fase.itens[est.prateleira[i]].t) : ''}</div>`).join('');
@@ -234,7 +234,7 @@ $('mesa').addEventListener('pointerdown', ev => {
   const alvo = perto.find(o => Motor.livre(fase, est, o.i.id));
   const treme = ids => { ids.forEach(id => { vista[id].treme = 1; }); acorda(); };
   if (!alvo) { som(150); return treme(perto[0].i.acima.filter(b => !est.fora[b])); }
-  if (Motor.quer(est, alvo.i.g) < 0 && est.prateleira.length >= vagas) { som(150); return treme([alvo.i.id]); }
+  if (Motor.quer(est, alvo.i.t) < 0 && est.prateleira.length >= vagas) { som(150); return treme([alvo.i.id]); }
   joga(alvo.i.id);
 });
 preparaObjetos().then(mostraMapa);

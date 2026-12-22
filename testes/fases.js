@@ -9,7 +9,7 @@ function distraido(fase, vagas, r) {
   const e = M.inicio(fase);
   while (!M.venceu(e)) {
     const livres = fase.itens.filter(i => M.livre(fase, e, i.id));
-    const bons = livres.filter(i => M.quer(e, i.g) >= 0);
+    const bons = livres.filter(i => M.quer(e, i.t) >= 0);
     if (!bons.length && e.prateleira.length >= vagas) return false;
     const op = bons.length ? bons : livres;
     M.pega(fase, e, op[Math.floor(r() * op.length)].id, vagas);
@@ -42,6 +42,14 @@ if (process.argv.includes('--gerar')) {
 }
 
 let falhas = 0;
+// dois passageiros querem violão: um violão para cada
+{
+  const mini = { itens: ['violao', 'violao'].map((t, id) => ({ id, t, acima: [] })), fila: [['violao', 'mapa', 'bolo'], ['violao', 'livro', 'urso']] };
+  const e = M.inicio(mini); M.pega(mini, e, 0, 7); M.pega(mini, e, 1, 7);
+  const ok = e.balcao[0].falta === 2 && e.balcao[1].falta === 2 && !e.prateleira.length;
+  if (!ok) falhas++;
+  console.log((ok ? 'OK   ' : 'FALHA') + ' um violão para cada passageiro');
+}
 const { DESENHOS } = new Function(fs.readFileSync(path.join(__dirname, '..', 'arte.js'), 'utf8') + ';return { DESENHOS }')();
 for (const g of Object.values(M.GRUPOS)) for (const t of g.itens) if (!DESENHOS[t]) { falhas++; console.log('FALTA DESENHO', t); }
 require(ARQ).forEach((s, n) => {
