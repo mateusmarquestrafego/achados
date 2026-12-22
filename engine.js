@@ -1,31 +1,34 @@
 // Regras do Achados & Perdidos. Sem tela: roda no navegador e no Node (testes).
 (function (root) {
-  const W = 400, H = 430, COBRE = 45, POR_PESSOA = 3, NO_BALCAO = 3;
+  const W = 400, H = 470, COBRE = 47, POR_PESSOA = 3, NO_BALCAO = 3;
 
   // grupo -> objetos. Nenhum objeto pertence a dois grupos.
   const GRUPOS = {
-    chuva:   { pista: 'Coisas de chuva',     itens: ['guardachuva', 'galocha', 'capa'] },
-    musica:  { pista: 'Algo que faz música', itens: ['violao', 'tambor', 'corneta'] },
-    ler:     { pista: 'Algo para ler',       itens: ['livro', 'jornal', 'mapa'] },
-    comer:   { pista: 'Algo de comer',       itens: ['maca', 'sanduiche', 'bolo'] },
-    hora:    { pista: 'O que marca a hora',  itens: ['despertador', 'relogio', 'ampulheta'] },
-    brincar: { pista: 'Um brinquedo',        itens: ['piao', 'pipa', 'robo'] },
-    frio:    { pista: 'Contra o frio',       itens: ['gorro', 'cachecol', 'luva'] },
-    planta:  { pista: 'Uma planta',          itens: ['cacto', 'girassol', 'broto'] }
+    chuva:   { pista: 'Coisas de chuva',     itens: ['guardachuva', 'galocha', 'capa', 'sombrinha', 'chapeuchuva'] },
+    musica:  { pista: 'Que faz música', itens: ['violao', 'tambor', 'corneta', 'maracas', 'radio'] },
+    ler:     { pista: 'Algo para ler',       itens: ['livro', 'jornal', 'mapa', 'carta', 'pergaminho'] },
+    comer:   { pista: 'Algo de comer',       itens: ['maca', 'sanduiche', 'bolo', 'banana', 'rosquinha'] },
+    hora:    { pista: 'Que marca a hora',  itens: ['despertador', 'relogio', 'ampulheta', 'cuco', 'digital'] },
+    brincar: { pista: 'Um brinquedo',        itens: ['piao', 'pipa', 'robo', 'urso', 'patinho'] },
+    frio:    { pista: 'Contra o frio',       itens: ['gorro', 'cachecol', 'luva', 'meia', 'orelheira'] },
+    planta:  { pista: 'Uma planta',          itens: ['cacto', 'girassol', 'broto', 'tulipa', 'bonsai'] }
   };
+
+  // tamanho de cada objeto na pilha (padrão 1)
+  const ESCALA = { violao: 1.35, guardachuva: 1.3, urso: 1.25, cuco: 1.25, bonsai: 1.2, sombrinha: 1.25, capa: 1.2, tambor: 1.15, girassol: 1.2, robo: 1.15, pipa: 1.15, maca: .85, relogio: .9, patinho: .9, rosquinha: .85, carta: .9, piao: .9 };
 
   // pessoas = tamanho da fila; cada uma quer 3 objetos do mesmo grupo
   const FASES = [
-    { nome: 'Primeiro turno',    cena: 'serra',  pessoas: 6,  grupos: 4, vagas: 7 },
-    { nome: 'Trem das nove',     cena: 'serra',  pessoas: 9,  grupos: 5, vagas: 7 },
-    { nome: 'Neblina na linha',  cena: 'serra',  pessoas: 12, grupos: 6, vagas: 7 },
-    { nome: 'Maré de malas',     cena: 'praia',  pessoas: 14, grupos: 6, vagas: 7 },
-    { nome: 'Feriadão',          cena: 'praia',  pessoas: 16, grupos: 7, vagas: 7 },
-    { nome: 'Areia no balcão',   cena: 'praia',  pessoas: 18, grupos: 7, vagas: 6 },
-    { nome: 'Hora do rush',      cena: 'cidade', pessoas: 20, grupos: 8, vagas: 6 },
-    { nome: 'Plataforma cheia',  cena: 'cidade', pessoas: 22, grupos: 8, vagas: 6 },
-    { nome: 'Última chamada',    cena: 'cidade', pessoas: 24, grupos: 8, vagas: 6 },
-    { nome: 'Trem noturno',      cena: 'cidade', pessoas: 26, grupos: 8, vagas: 6 }
+    { nome: 'Primeiro turno',    cena: 'serra',  pessoas: 10,  grupos: 4, vagas: 7 },
+    { nome: 'Trem das nove',     cena: 'serra',  pessoas: 13,  grupos: 5, vagas: 7 },
+    { nome: 'Neblina na linha',  cena: 'serra',  pessoas: 16, grupos: 6, vagas: 7 },
+    { nome: 'Maré de malas',     cena: 'praia',  pessoas: 19, grupos: 6, vagas: 7 },
+    { nome: 'Feriadão',          cena: 'praia',  pessoas: 22, grupos: 7, vagas: 7 },
+    { nome: 'Areia no balcão',   cena: 'praia',  pessoas: 25, grupos: 7, vagas: 6 },
+    { nome: 'Hora do rush',      cena: 'cidade', pessoas: 27, grupos: 8, vagas: 6 },
+    { nome: 'Plataforma cheia',  cena: 'cidade', pessoas: 29, grupos: 8, vagas: 6 },
+    { nome: 'Última chamada',    cena: 'cidade', pessoas: 31, grupos: 8, vagas: 6 },
+    { nome: 'Trem noturno',      cena: 'cidade', pessoas: 33, grupos: 8, vagas: 6 }
   ];
 
   function sorteador(s) {
@@ -46,23 +49,22 @@
     const gs = embaralha(Object.keys(GRUPOS), r).slice(0, f.grupos);
     const fila = embaralha(Array.from({ length: f.pessoas }, (_, i) => gs[i % gs.length]), r);
     const tipos = [];
-    fila.forEach(g => { for (let k = 0; k < POR_PESSOA; k++) tipos.push({ g, t: GRUPOS[g].itens[Math.floor(r() * 3)] }); });
+    fila.forEach(g => { for (let k = 0; k < POR_PESSOA; k++) tipos.push({ g, t: GRUPOS[g].itens[Math.floor(r() * GRUPOS[g].itens.length)] }); });
     embaralha(tipos, r);
-    // camadas em grade com desvio: a pilha fica cheia, mas legível
-    const pos = [];
-    for (let camada = 0; pos.length < tipos.length; camada++) {
-      const cols = camada % 2 ? 5 : 6, lins = camada % 2 ? 5 : 6, cel = [];
-      for (let y = 0; y < lins; y++) for (let x = 0; x < cols; x++) cel.push([x, y]);
-      embaralha(cel, r);
-      const falta = tipos.length - pos.length;
-      cel.slice(0, falta).forEach(([x, y]) => pos.push({
-        x: 38 + (x + (camada % 2 ? .5 : 0)) * 65 + (r() - .5) * 26,
-        y: 40 + (y + (camada % 2 ? .5 : 0)) * 70 + (r() - .5) * 26
-      }));
-    }
-    const itens = tipos.map((t, i) => ({ id: i, ...t, x: pos[i].x, y: pos[i].y, rot: Math.round((r() - .5) * 50) }));
+    // cada objeto cai no ponto mais folgado entre alguns sorteados: pilha cheia e natural
+    const itens = [];
+    tipos.forEach((t, id) => {
+      const esc = (ESCALA[t.t] || 1) * (.94 + r() * .16), recentes = itens.slice(-34);
+      let melhor = null;
+      for (let k = 0; k < 14; k++) {
+        const x = 34 + r() * (W - 68), y = 36 + r() * (H - 72);
+        const d = Math.min(999, ...recentes.map(o => Math.hypot(o.x - x, o.y - y)));
+        if (!melhor || d > melhor.d) melhor = { x, y, d };
+      }
+      itens.push({ id, ...t, esc, x: melhor.x, y: melhor.y, rot: Math.round((r() - .5) * 56) });
+    });
     itens.forEach(a => {
-      a.acima = itens.filter(b => b.id > a.id && Math.hypot(a.x - b.x, a.y - b.y) < COBRE).map(b => b.id);
+      a.acima = itens.filter(b => b.id > a.id && Math.hypot(a.x - b.x, a.y - b.y) < COBRE * (a.esc + b.esc) / 2).map(b => b.id);
     });
     return { n, semente, vagas: f.vagas, itens, fila };
   }

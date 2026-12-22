@@ -3,33 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1d4b4a">
+<meta name="theme-color" content="#3a1f3d">
 <title>Achados & Perdidos</title>
-<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="estilo.css?v=3">
 </head>
 <body>
-<svg id="simbolos" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
 <div id="app">
   <section id="mapa">
-    <header><h1>Achados<br><i>&amp;</i> Perdidos</h1><p>O balcão da estação está uma bagunça. Devolva cada coisa ao seu dono.</p></header>
+    <header><h1>Achados<br><i>&amp;</i> Perdidos</h1><p>A sala de bagagens está soterrada. Ache o dono de cada coisa.</p></header>
     <div id="bilhetes"></div>
   </section>
   <section id="jogo" hidden>
     <div id="topo"><button id="voltar" aria-label="Voltar às fases">‹</button><b id="titulo"></b><span id="fila"></span></div>
-    <div id="janela"><div id="vista"></div><div id="balcao"></div></div>
-    <div id="mesa"><div id="pilha"></div></div>
-    <div id="estante"><small id="rotulo"></small><div id="vagas"></div></div>
+    <div id="balcao"></div>
+    <div id="mesa"><div id="sala"></div><canvas id="pilha"></canvas></div>
+    <div id="estante"><div id="vagas"></div><small id="rotulo"></small></div>
     <div id="ajudas">
       <button id="desfaz">Desfazer <b></b></button>
       <button id="dica">Dica <b></b></button>
       <button id="vaga">+1 vaga <b></b></button>
     </div>
   </section>
+  <canvas id="efeitos"></canvas>
   <div id="aviso" role="dialog" aria-modal="true" hidden><div id="cartao"></div></div>
 </div>
-<script src="engine.js"></script>
-<script src="sementes.js"></script>
-<script src="arte.js"></script>
-<script src="jogo.js"></script>
+<script src="engine.js?v=3"></script>
+<script src="sementes.js?v=3"></script>
+<script src="arte.js?v=3"></script>
+<script src="sala.js?v=3"></script>
+<script src="jogo.js?v=3"></script>
 </body>
 </html>

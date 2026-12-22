@@ -29,7 +29,7 @@ if (process.argv.includes('--gerar')) {
   const alvo = [.9, .7, .5, .4, .3, .2, .15, .1, .07, .05];
   const out = M.FASES.map((f, n) => {
     let melhor = null;
-    for (let s = 1; s <= 250; s++) {
+    for (let s = 1; s <= 90; s++) {
       const fase = M.monta(n, n * 1000 + s);
       const t = taxa(fase, fase.vagas), d = Math.abs(t - alvo[n]);
       if (melhor && d >= melhor.d) continue;
@@ -42,6 +42,8 @@ if (process.argv.includes('--gerar')) {
 }
 
 let falhas = 0;
+const { DESENHOS } = new Function(fs.readFileSync(path.join(__dirname, '..', 'arte.js'), 'utf8') + ';return { DESENHOS }')();
+for (const g of Object.values(M.GRUPOS)) for (const t of g.itens) if (!DESENHOS[t]) { falhas++; console.log('FALTA DESENHO', t); }
 require(ARQ).forEach((s, n) => {
   const fase = M.monta(n, s), cam = M.resolve(fase, M.inicio(fase), fase.vagas);
   const ok = !!cam && prova(fase, cam);
